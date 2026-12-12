@@ -1,9 +1,9 @@
 "use client";
 
-import { DiaryEditor, DiaryPage } from "@/components/DiaryEditor";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { DiaryEditor, DiaryPage } from "@/client/components/DiaryEditor";
+import { Button } from "@/client/components/ui/button";
+import { Input } from "@/client/components/ui/input";
+import { Textarea } from "@/client/components/ui/textarea";
 import { useState } from "react";
 import { useForm, type SubmitHandler } from "react-hook-form";
 
