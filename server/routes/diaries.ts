@@ -8,6 +8,34 @@ const diariesRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   // POST "/", PATCH "/:diaryId", DELETE "/:diaryId"
+
+  fastify.post<{ Body: { title: string } }>(
+    "/",
+    {
+      schema: {
+        body: {
+          type: "object",
+          required: ["title"],
+          properties: {
+            title: { type: "string", minLength: 1, maxLength: 100 },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const title = request.body.title.trim();
+
+      if (!title) {
+        return reply.code(400).send({ error: "Il titolo è obbligatorio" });
+      }
+
+      const now = new Date().toISOString();
+      const data = { title, createdAt: now, updatedAt: now };
+      const ref = await diariesCol.add(data);
+
+      return reply.code(201).send({ id: ref.id, ...data });
+    },
+  );
 };
 
 export default diariesRoutes;
