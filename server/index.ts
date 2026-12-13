@@ -1,7 +1,7 @@
 import cors from "@fastify/cors";
 import Fastify from "fastify";
-import pagesRoutes from "./routes/diaries.js";
-import diariesRoutes from "./routes/diaries.js";
+import pagesRoutes from "./routes/pages.ts";
+import diariesRoutes from "./routes/diaries.ts";
 
 const fastify = Fastify({ logger: true });
 

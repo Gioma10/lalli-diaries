@@ -46,9 +46,16 @@ export function useUpdatePage(diaryId: string, pageId: string) {
   return useMutation({
     mutationFn: (body: Partial<PageInput>) =>
       api.pages.update(diaryId, pageId, body),
-    // la chiave "pages" è prefisso di "page": aggiorna lista e singola pagina
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.pages(diaryId) }),
+
+    onSuccess: async (updatedPage) => {
+      // Aggiorna immediatamente la pagina aperta
+      queryClient.setQueryData(queryKeys.page(diaryId, pageId), updatedPage);
+
+      // Aggiorna l'elenco delle pagine
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.pages(diaryId),
+      });
+    },
   });
 }
 

@@ -7,15 +7,16 @@ export type PageInput = { title: string; content: string; date: string };
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
     ...init,
-    // Content-Type solo se c'è un body: Fastify rifiuta una DELETE
-    // con "application/json" e body vuoto
-    headers: init?.body
-      ? { "Content-Type": "application/json", ...init.headers }
-      : init?.headers,
+    headers: {
+      ...(init?.body ? { "Content-Type": "application/json" } : {}),
+      ...init?.headers,
+    },
   });
 
   if (!res.ok) {
-    throw new Error(`Errore ${res.status} su ${path}`);
+    const errorBody = await res.text();
+
+    throw new Error(`Errore ${res.status} su ${path}: ${errorBody}`);
   }
 
   return res.status === 204 ? (undefined as T) : res.json();

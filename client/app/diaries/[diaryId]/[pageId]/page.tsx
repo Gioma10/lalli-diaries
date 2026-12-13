@@ -1,7 +1,6 @@
 "use client";
 
 import { Button, Dialog, Glass, Input, SidebarTrigger, Toolbar } from "glisse";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { match } from "ts-pattern";
@@ -49,11 +48,21 @@ function PageForm({ diaryId, page }: { diaryId: string; page: DiaryPage }) {
     e.preventDefault();
     if (!title.trim()) return;
 
-    updatePage.mutate({
-      title: title.trim(),
-      date,
-      content,
-    });
+    updatePage.mutate(
+      {
+        title: title.trim(),
+        date,
+        content,
+      },
+      {
+        onSuccess: () => {
+          console.log("Pagina salvata correttamente");
+        },
+        onError: (error) => {
+          console.error("Errore durante il salvataggio:", error);
+        },
+      },
+    );
   };
 
   const handleDelete = () => {

@@ -8,8 +8,12 @@ import { CreateDiaryForm } from "@/components/CreateDiaryForm";
 import { DiaryCard } from "@/components/DiaryCard";
 import { ListSkeleton } from "@/components/skeletons";
 import { useDiaries } from "@/hooks/use-diaries";
+import { ArrowLeft } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function DiariesPage() {
+  const router = useRouter();
+
   const diariesQuery = useDiaries();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
 
@@ -23,13 +27,19 @@ export default function DiariesPage() {
       <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col gap-6">
         {/* Intestazione */}
         <header className="flex shrink-0 items-center justify-between">
-          <Link
-            href="/"
-            className="text-xs tracking-wide text-muted-foreground transition-colors hover:text-foreground"
-          >
-            ← Torna alla home
-          </Link>
-
+          <Toolbar
+            aria-label="Page navigation"
+            items={[
+              [
+                {
+                  label: "Back to diary",
+                  icon: <ArrowLeft size={16} />,
+                  onSelect: () => router.push(`/`),
+                },
+              ],
+              "spacer",
+            ]}
+          />
           <span className="text-[10px] uppercase tracking-[0.3em] text-accent">
             Archivio personale
           </span>

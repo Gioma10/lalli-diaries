@@ -13,11 +13,11 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarTrigger,
 } from "glisse";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { match } from "ts-pattern";
+
 import { ListSkeleton } from "@/components/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCreatePage, useDiary, usePages } from "@/hooks/use-diaries";
@@ -31,6 +31,7 @@ export default function DiaryLayout({
     diaryId: string;
     pageId?: string;
   }>();
+
   const router = useRouter();
 
   const diaryQuery = useDiary(diaryId);
@@ -45,37 +46,39 @@ export default function DiaryLayout({
         date: new Date().toLocaleDateString("sv-SE"),
       },
       {
-        onSuccess: (page) => router.push(`/diaries/${diaryId}/${page.id}`),
+        onSuccess: (page) => {
+          router.push(`/diaries/${diaryId}/${page.id}`);
+        },
       },
     );
   };
 
-  const ellipsis = (
-    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-      <circle cx="3" cy="8" r="1.4" />
-      <circle cx="8" cy="8" r="1.4" />
-      <circle cx="13" cy="8" r="1.4" />
-    </svg>
-  );
-
   return (
     <SidebarProvider>
       <Sidebar>
-        <SidebarHeader>
+        {/* HEADER */}
+        <SidebarHeader className="gap-4">
           <Link
             href="/diaries"
-            className="text-xs hidden md:block text-white/60 hover:text-white"
+            className="hidden text-xs text-white/50 transition-colors hover:text-white md:block"
           >
             ← Tutti i diari
           </Link>
 
           {match(diaryQuery)
             .with({ status: "success" }, ({ data }) => (
-              <h1 className="truncate text-xl font-semibold">{data.title}</h1>
+              <div className="min-w-0">
+                <p className="mb-1 text-[10px] uppercase tracking-[0.2em] text-white/40">
+                  Diario
+                </p>
+                <h1 className="truncate text-xl font-semibold text-white">
+                  {data.title}
+                </h1>
+              </div>
             ))
             .with({ status: "error" }, () => (
               <h1 className="text-xl font-semibold text-red-300">
-                Non trovato
+                Diario non trovato
               </h1>
             ))
             .with({ status: "pending" }, () => (
@@ -84,35 +87,48 @@ export default function DiaryLayout({
             .exhaustive()}
         </SidebarHeader>
 
+        {/* PAGES */}
         <SidebarContent>
           <SidebarGroup>
+            <div className="mb-3 px-2">
+              <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/40">
+                Le tue pagine
+              </p>
+            </div>
+
             <SidebarGroupContent>
               {match(pagesQuery)
                 .with({ status: "pending" }, () => <ListSkeleton rows={5} />)
                 .with({ status: "error" }, () => (
                   <p className="p-3 text-sm text-red-300">
-                    Errore nel caricamento
+                    Errore nel caricamento delle pagine
                   </p>
                 ))
                 .with({ status: "success", data: [] }, () => (
-                  <p className="p-3 text-sm text-white/60">
-                    Nessuna pagina ancora
+                  <p className="p-3 text-sm text-white/40">
+                    Nessuna pagina ancora.
+                    <br />
+                    Creane una per iniziare.
                   </p>
                 ))
                 .with({ status: "success" }, ({ data }) => (
                   <SidebarMenu>
-                    {data.map((item) => (
-                      <SidebarMenuItem key={item.id}>
+                    {data.map((page) => (
+                      <SidebarMenuItem key={page.id}>
                         <SidebarMenuButton
                           render={
-                            <Link href={`/diaries/${diaryId}/${item.id}`} />
+                            <Link href={`/diaries/${diaryId}/${page.id}`} />
                           }
-                          isActive={pageId === item.id}
+                          isActive={pageId === page.id}
+                          className="h-auto min-h-11 py-2"
                         >
-                          <span className="flex min-w-0 flex-col text-left">
-                            <span className="truncate">{item.title}</span>
-                            <span className="text-xs text-white/50">
-                              {item.date}
+                          <span className="flex min-w-0 flex-col gap-1 text-left">
+                            <span className="truncate text-sm">
+                              {page.title || "Senza titolo"}
+                            </span>
+
+                            <span className="text-[11px] text-white/40">
+                              {page.date}
                             </span>
                           </span>
                         </SidebarMenuButton>
@@ -125,18 +141,21 @@ export default function DiaryLayout({
           </SidebarGroup>
         </SidebarContent>
 
+        {/* FOOTER */}
         <SidebarFooter>
           <Button
             variant="filled"
             className="w-full"
             loading={createPage.isPending}
+            disabled={createPage.isPending}
             onClick={handleNewPage}
           >
-            Nuova pagina
+            + Nuova pagina
           </Button>
         </SidebarFooter>
       </Sidebar>
 
+      {/* MAIN CONTENT */}
       <SidebarInset>
         <div className="h-dvh overflow-y-auto">{children}</div>
       </SidebarInset>

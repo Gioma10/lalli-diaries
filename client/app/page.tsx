@@ -30,7 +30,7 @@ export default function Home() {
           </div>
 
           <Button variant="filled" onClick={() => router.push("/diaries")}>
-            Esplora i diari →
+            Esplora i diari
           </Button>
         </section>
 
