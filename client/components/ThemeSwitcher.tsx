@@ -1,51 +1,49 @@
 "use client";
 
-import { SegmentedControl } from "glisse";
+import { Button, Glass } from "glisse";
 import { useTheme, type Theme } from "@/components/ThemeProvider";
 
 const themes: {
   value: Theme;
-  label: React.ReactNode;
+  color: string;
+  label: string;
 }[] = [
-  {
-    value: "red",
-    label: (
-      <span className="flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#d45b5b]" />
-        <span className="hidden sm:inline">Red</span>
-      </span>
-    ),
-  },
-  {
-    value: "sage",
-    label: (
-      <span className="flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#9caf91]" />
-        <span className="hidden sm:inline">Sage</span>
-      </span>
-    ),
-  },
-  {
-    value: "purple",
-    label: (
-      <span className="flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#a78bca]" />
-        <span className="hidden sm:inline">Purple</span>
-      </span>
-    ),
-  },
+  { value: "red", color: "#d45b5b", label: "Red" },
+  { value: "sage", color: "#9caf91", label: "Sage" },
+  { value: "purple", color: "#a78bca", label: "Purple" },
 ];
 
 export function ThemeSwitcher() {
   const { theme, setTheme } = useTheme();
 
   return (
-    <SegmentedControl
-      aria-label="Choose color palette"
-      items={themes}
-      value={theme}
-      onValueChange={(value) => setTheme(value as Theme)}
-      size="md"
-    />
+    <Glass
+      interactive
+      className="flex w-fit items-center gap-2 rounded-full p-2"
+    >
+      {themes.map((item) => {
+        const selected = theme === item.value;
+
+        return (
+          <Button
+            key={item.value}
+            variant="glass"
+            size="sm"
+            aria-label={`Tema ${item.label}`}
+            aria-pressed={selected}
+            onClick={() => setTheme(item.value)}
+            className={`!h-7 !w-7 !min-w-7 !rounded-full !p-0 ${
+              selected ? "!ring-2  !ring-offset-2 !ring-offset-transparent" : ""
+            }`}
+            icon={
+              <span
+                className="block h-3 w-3 rounded-full"
+                style={{ backgroundColor: item.color }}
+              />
+            }
+          />
+        );
+      })}
+    </Glass>
   );
 }

@@ -13,6 +13,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
+  SidebarTrigger,
 } from "glisse";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -49,13 +50,21 @@ export default function DiaryLayout({
     );
   };
 
+  const ellipsis = (
+    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <circle cx="3" cy="8" r="1.4" />
+      <circle cx="8" cy="8" r="1.4" />
+      <circle cx="13" cy="8" r="1.4" />
+    </svg>
+  );
+
   return (
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
           <Link
             href="/diaries"
-            className="text-xs text-white/60 hover:text-white"
+            className="text-xs hidden md:block text-white/60 hover:text-white"
           >
             ← Tutti i diari
           </Link>
@@ -129,7 +138,7 @@ export default function DiaryLayout({
       </Sidebar>
 
       <SidebarInset>
-        <div className="h-dvh overflow-y-auto p-6">{children}</div>
+        <div className="h-dvh overflow-y-auto">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );

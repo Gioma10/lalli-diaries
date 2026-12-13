@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Dialog, Glass, Input } from "glisse";
+import { Button, Dialog, Glass, Input, SidebarTrigger, Toolbar } from "glisse";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -8,6 +8,7 @@ import { match } from "ts-pattern";
 import { PageFormSkeleton } from "@/components/skeletons";
 import { useDeletePage, usePage, useUpdatePage } from "@/hooks/use-diaries";
 import type { DiaryPage } from "@/lib/types";
+import { ArrowLeft } from "lucide-react";
 
 export default function PageView() {
   const { diaryId, pageId } = useParams<{
@@ -62,17 +63,28 @@ function PageForm({ diaryId, page }: { diaryId: string; page: DiaryPage }) {
   };
 
   return (
-    <main className="h-dvh overflow-hidden bg-[#171714] px-4 py-4 text-[#eae5da] sm:px-8 sm:py-6">
+    <main className="h-full min-h-0 overflow-hidden bg-[#171714] px-4 py-4 text-[#eae5da] sm:px-8 sm:py-6">
       <div className="mx-auto flex h-full w-full max-w-5xl flex-col gap-5">
         {/* Header */}
-        <header className="flex shrink-0 items-center justify-between">
-          <Link
-            href={`/diaries/${diaryId}`}
-            className="text-xs text-[#99958b] transition-colors hover:text-[#eae5da]"
-          >
-            ← Back to diary
-          </Link>
 
+        {/* Header */}
+        <header className="flex shrink-0 items-center justify-between">
+          <Toolbar
+            aria-label="Page navigation"
+            items={[
+              <div className="md:hidden">
+                <SidebarTrigger />
+              </div>,
+              [
+                {
+                  label: "Back to diary",
+                  icon: <ArrowLeft size={16} />,
+                  onSelect: () => router.push(`/diaries`),
+                },
+              ],
+              "spacer",
+            ]}
+          />
           <span className="text-[10px] uppercase tracking-[0.25em] text-[#716e65]">
             Personal archive
           </span>
