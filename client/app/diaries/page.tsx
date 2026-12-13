@@ -1,31 +1,47 @@
 "use client";
 
+import { Glass } from "glisse";
 import Link from "next/link";
+import { match } from "ts-pattern";
 import { CreateDiaryForm } from "@/components/CreateDiaryForm";
+import { DiaryCard } from "@/components/DiaryCard";
+import { ListSkeleton } from "@/components/skeletons";
 import { useDiaries } from "@/hooks/use-diaries";
 
 export default function DiariesPage() {
-  const { data: diaries, isPending, isError } = useDiaries();
+  const diariesQuery = useDiaries();
 
   return (
-    <div>
-      <Link href="/">← Home</Link>
-      <h1>Tutti i diari</h1>
-
-      {isPending && <p>Caricamento...</p>}
-      {isError && <p>Errore nel caricamento dei diari</p>}
-
-      <ul>
-        {diaries?.map((diary) => (
-          <li key={diary.id}>
-            <Link href={`/diaries/${diary.id}`}>{diary.title}</Link>
-          </li>
-        ))}
-      </ul>
-
-      {diaries?.length === 0 && <p>Nessun diario ancora</p>}
+    <main className="mx-auto flex max-w-3xl flex-col gap-8 p-8">
+      <header className="flex flex-col gap-1">
+        <Link href="/" className="text-sm text-white/60 hover:text-white">
+          ← Home
+        </Link>
+        <h1 className="text-3xl font-semibold">Tutti i diari</h1>
+      </header>
 
       <CreateDiaryForm />
-    </div>
+
+      {match(diariesQuery)
+        .with({ status: "pending" }, () => <ListSkeleton />)
+        .with({ status: "error" }, () => (
+          <Glass style={{ borderRadius: 24, padding: 20 }}>
+            <p className="text-red-300">Errore nel caricamento</p>
+          </Glass>
+        ))
+        .with({ status: "success", data: [] }, () => (
+          <Glass style={{ borderRadius: 24, padding: 20 }}>
+            <p className="text-white/70">Nessun diario ancora</p>
+          </Glass>
+        ))
+        .with({ status: "success" }, ({ data }) => (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {data.map((diary) => (
+              <DiaryCard key={diary.id} diary={diary} />
+            ))}
+          </div>
+        ))
+        .exhaustive()}
+    </main>
   );
 }

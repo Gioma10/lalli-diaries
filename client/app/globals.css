@@ -123,6 +123,12 @@
   }
   body {
     @apply bg-background text-foreground;
+    min-height: 100dvh;
+    color: white;
+    background:
+      radial-gradient(60rem 40rem at 10% 0%, #4f46e5 0%, transparent 60%),
+      radial-gradient(50rem 40rem at 100% 100%, #c026d3 0%, transparent 55%),
+      #0b0b14;
   }
   html {
     @apply font-sans;

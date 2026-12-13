@@ -1,8 +1,24 @@
 "use client";
 
+import {
+  Button,
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+} from "glisse";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { match } from "ts-pattern";
+import { ListSkeleton } from "@/components/skeletons";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useCreatePage, useDiary, usePages } from "@/hooks/use-diaries";
 
 export default function DiaryLayout({
@@ -16,8 +32,8 @@ export default function DiaryLayout({
   }>();
   const router = useRouter();
 
-  const { data: diary } = useDiary(diaryId);
-  const { data: pages, isPending, isError } = usePages(diaryId);
+  const diaryQuery = useDiary(diaryId);
+  const pagesQuery = usePages(diaryId);
   const createPage = useCreatePage(diaryId);
 
   const handleNewPage = () => {
@@ -25,7 +41,6 @@ export default function DiaryLayout({
       {
         title: "Senza titolo",
         content: "",
-        // data locale in formato YYYY-MM-DD
         date: new Date().toLocaleDateString("sv-SE"),
       },
       {
@@ -35,53 +50,87 @@ export default function DiaryLayout({
   };
 
   return (
-    <div className="flex h-screen">
-      <aside className="flex w-72 shrink-0 flex-col border-r">
-        <header className="flex flex-col gap-1 border-b p-4">
-          <Link href="/" className="text-xs text-muted-foreground">
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <Link
+            href="/diaries"
+            className="text-xs text-white/60 hover:text-white"
+          >
             ← Tutti i diari
           </Link>
-          <h1 className="text-xl font-semibold">{diary?.title ?? "..."}</h1>
-        </header>
 
-        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-2">
-          {isPending && <p className="p-3 text-sm">Caricamento...</p>}
-          {isError && (
-            <p className="p-3 text-sm text-red-500">Errore nel caricamento</p>
-          )}
+          {match(diaryQuery)
+            .with({ status: "success" }, ({ data }) => (
+              <h1 className="truncate text-xl font-semibold">{data.title}</h1>
+            ))
+            .with({ status: "error" }, () => (
+              <h1 className="text-xl font-semibold text-red-300">
+                Non trovato
+              </h1>
+            ))
+            .with({ status: "pending" }, () => (
+              <Skeleton className="h-7 w-40 bg-white/10" />
+            ))
+            .exhaustive()}
+        </SidebarHeader>
 
-          {pages?.map((item) => (
-            <Link
-              key={item.id}
-              href={`/diaries/${diaryId}/${item.id}`}
-              className={`flex flex-col rounded-lg px-3 py-2 text-sm hover:bg-muted ${
-                pageId === item.id ? "bg-muted font-medium" : ""
-              }`}
-            >
-              <span className="truncate">{item.title}</span>
-              <span className="text-xs text-muted-foreground">{item.date}</span>
-            </Link>
-          ))}
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupContent>
+              {match(pagesQuery)
+                .with({ status: "pending" }, () => <ListSkeleton rows={5} />)
+                .with({ status: "error" }, () => (
+                  <p className="p-3 text-sm text-red-300">
+                    Errore nel caricamento
+                  </p>
+                ))
+                .with({ status: "success", data: [] }, () => (
+                  <p className="p-3 text-sm text-white/60">
+                    Nessuna pagina ancora
+                  </p>
+                ))
+                .with({ status: "success" }, ({ data }) => (
+                  <SidebarMenu>
+                    {data.map((item) => (
+                      <SidebarMenuItem key={item.id}>
+                        <SidebarMenuButton
+                          render={
+                            <Link href={`/diaries/${diaryId}/${item.id}`} />
+                          }
+                          isActive={pageId === item.id}
+                        >
+                          <span className="flex min-w-0 flex-col text-left">
+                            <span className="truncate">{item.title}</span>
+                            <span className="text-xs text-white/50">
+                              {item.date}
+                            </span>
+                          </span>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                ))
+                .exhaustive()}
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
 
-          {pages?.length === 0 && (
-            <p className="p-3 text-sm text-muted-foreground">
-              Nessuna pagina ancora
-            </p>
-          )}
-        </nav>
-
-        <div className="border-t p-3">
+        <SidebarFooter>
           <Button
+            variant="filled"
             className="w-full"
+            loading={createPage.isPending}
             onClick={handleNewPage}
-            disabled={createPage.isPending}
           >
-            {createPage.isPending ? "Creazione..." : "Nuova pagina"}
+            Nuova pagina
           </Button>
-        </div>
-      </aside>
+        </SidebarFooter>
+      </Sidebar>
 
-      <main className="flex-1 overflow-y-auto p-8">{children}</main>
-    </div>
+      <SidebarInset>
+        <div className="h-dvh overflow-y-auto p-6">{children}</div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Button, Input } from "glisse";
 import { useState } from "react";
 import { useCreateDiary } from "@/hooks/use-diaries";
 
@@ -16,18 +17,25 @@ export function CreateDiaryForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        placeholder="Nuovo diario..."
-        disabled={createDiary.isPending}
-      />
-      <button type="submit" disabled={createDiary.isPending}>
-        {createDiary.isPending ? "..." : "Aggiungi"}
-      </button>
+    <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-2">
+      <div className="min-w-0 flex-1">
+        <Input
+          aria-label="Titolo del nuovo diario"
+          placeholder="Nuovo diario..."
+          clearable
+          value={title}
+          onValueChange={setTitle}
+        />
+      </div>
+      <Button type="submit" variant="filled" loading={createDiary.isPending}>
+        Aggiungi
+      </Button>
 
-      {createDiary.isError && <p>Impossibile creare il diario</p>}
+      {createDiary.isError && (
+        <p className="w-full text-sm text-red-300">
+          Impossibile creare il diario
+        </p>
+      )}
     </form>
   );
 }
