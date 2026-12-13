@@ -9,6 +9,19 @@ const diariesRoutes: FastifyPluginAsync = async (fastify) => {
 
   // POST "/", PATCH "/:diaryId", DELETE "/:diaryId"
 
+  fastify.get<{ Params: { diaryId: string } }>(
+    "/:diaryId",
+    async (request, reply) => {
+      const doc = await diariesCol.doc(request.params.diaryId).get();
+
+      if (!doc.exists) {
+        return reply.code(404).send({ error: "Diario non trovato" });
+      }
+
+      return { id: doc.id, ...doc.data() };
+    },
+  );
+
   fastify.post<{ Body: { title: string } }>(
     "/",
     {
