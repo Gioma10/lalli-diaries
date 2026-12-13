@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, Dialog, Glass, Input } from "glisse";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { match } from "ts-pattern";
@@ -13,15 +14,17 @@ export default function PageView() {
     diaryId: string;
     pageId: string;
   }>();
+
   const pageQuery = usePage(diaryId, pageId);
 
   return match(pageQuery)
     .with({ status: "pending" }, () => <PageFormSkeleton />)
     .with({ status: "error" }, () => (
-      <p className="text-red-300">Pagina non trovata</p>
+      <main className="flex h-dvh items-center justify-center bg-[#171714] p-5 text-red-300">
+        Pagina non trovata
+      </main>
     ))
     .with({ status: "success" }, ({ data }) => (
-      // key: cambiando pagina il form riparte con i dati nuovi
       <PageForm key={data.id} diaryId={diaryId} page={data} />
     ))
     .exhaustive();
@@ -29,6 +32,7 @@ export default function PageView() {
 
 function PageForm({ diaryId, page }: { diaryId: string; page: DiaryPage }) {
   const router = useRouter();
+
   const [title, setTitle] = useState(page.title);
   const [date, setDate] = useState(page.date);
   const [content, setContent] = useState(page.content);
@@ -43,7 +47,12 @@ function PageForm({ diaryId, page }: { diaryId: string; page: DiaryPage }) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    updatePage.mutate({ title: title.trim(), date, content });
+
+    updatePage.mutate({
+      title: title.trim(),
+      date,
+      content,
+    });
   };
 
   const handleDelete = () => {
@@ -53,92 +62,135 @@ function PageForm({ diaryId, page }: { diaryId: string; page: DiaryPage }) {
   };
 
   return (
-    <>
-      <form
-        onSubmit={handleSubmit}
-        className="mx-auto flex max-w-2xl flex-col gap-3"
-      >
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="min-w-0 flex-1">
-            <Input
-              aria-label="Titolo della pagina"
-              placeholder="Titolo"
-              clearable
-              value={title}
-              onValueChange={setTitle}
-            />
-          </div>
-          <div className="w-44">
-            <Input
-              type="date"
-              aria-label="Data della pagina"
-              value={date}
-              onValueChange={setDate}
-            />
-          </div>
-        </div>
-
-        <Glass style={{ borderRadius: 24 }}>
-          <textarea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder="Scrivi qui..."
-            aria-label="Contenuto della pagina"
-            className="min-h-96 w-full resize-y bg-transparent p-5 text-white outline-none placeholder:text-white/40"
-          />
-        </Glass>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="submit"
-            variant="filled"
-            loading={updatePage.isPending}
-            disabled={!isDirty}
+    <main className="h-dvh overflow-hidden bg-[#171714] px-4 py-4 text-[#eae5da] sm:px-8 sm:py-6">
+      <div className="mx-auto flex h-full w-full max-w-5xl flex-col gap-5">
+        {/* Header */}
+        <header className="flex shrink-0 items-center justify-between">
+          <Link
+            href={`/diaries/${diaryId}`}
+            className="text-xs text-[#99958b] transition-colors hover:text-[#eae5da]"
           >
-            Salva
-          </Button>
+            ← Back to diary
+          </Link>
 
-          <Button
-            type="button"
-            destructive
-            onClick={() => setConfirmOpen(true)}
+          <span className="text-[10px] uppercase tracking-[0.25em] text-[#716e65]">
+            Personal archive
+          </span>
+        </header>
+
+        <form
+          onSubmit={handleSubmit}
+          className="flex min-h-0 flex-1 flex-col gap-4"
+        >
+          {/* Title and date */}
+          <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="min-w-0 flex-1 space-y-2">
+              <label className="text-[10px] uppercase tracking-[0.2em] text-[#a69a80]">
+                Page title
+              </label>
+
+              <Input
+                aria-label="Titolo della pagina"
+                placeholder="Untitled page"
+                clearable
+                value={title}
+                onValueChange={setTitle}
+              />
+            </div>
+
+            <div className="w-full space-y-2 sm:w-44">
+              <label className="text-[10px] uppercase tracking-[0.2em] text-[#a69a80]">
+                Date
+              </label>
+
+              <Input
+                type="date"
+                aria-label="Data della pagina"
+                value={date}
+                onValueChange={setDate}
+              />
+            </div>
+          </div>
+
+          {/* Writing area */}
+          <Glass
+            style={{
+              borderRadius: 18,
+              flex: 1,
+              minHeight: 0,
+              display: "flex",
+              overflow: "hidden",
+              background: "rgba(255,255,255,0.025)",
+              border: "1px solid rgba(255,255,255,0.08)",
+            }}
           >
-            Elimina
-          </Button>
+            <textarea
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="Start writing your thoughts..."
+              aria-label="Contenuto della pagina"
+              className="h-full min-h-0 w-full resize-none overflow-y-auto bg-transparent p-5 text-sm leading-7 text-[#eae5da] outline-none placeholder:text-[#716e65] sm:p-7"
+            />
+          </Glass>
 
-          {match(updatePage)
-            .with({ status: "error" }, () => (
-              <span className="text-sm text-red-300">
-                Salvataggio non riuscito
-              </span>
-            ))
-            .with({ status: "success" }, () =>
-              isDirty ? null : (
-                <span className="text-sm text-white/60">Salvato</span>
-              ),
-            )
-            .otherwise(() => null)}
-        </div>
-      </form>
+          {/* Actions */}
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 text-xs">
+              {match(updatePage)
+                .with({ status: "error" }, () => (
+                  <span className="text-red-300">Saving failed</span>
+                ))
+                .with({ status: "success" }, () =>
+                  isDirty ? null : (
+                    <span className="text-[#99958b]">
+                      <span className="text-[#a69a80]">✓</span> Saved
+                    </span>
+                  ),
+                )
+                .otherwise(() => null)}
+            </div>
 
-      <Dialog
-        open={confirmOpen}
-        onOpenChange={setConfirmOpen}
-        title="Eliminare questa pagina?"
-        description="L'operazione non si può annullare."
-        actions={
-          <>
-            <Button onClick={() => setConfirmOpen(false)}>Annulla</Button>
-            <Button
-              destructive
-              loading={deletePage.isPending}
-              onClick={handleDelete}
-            >
-              Elimina
-            </Button>
-          </>
-        }
-      />
-    </>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                destructive
+                onClick={() => setConfirmOpen(true)}
+              >
+                Delete
+              </Button>
+
+              <Button
+                type="submit"
+                variant="filled"
+                loading={updatePage.isPending}
+                disabled={!isDirty || !title.trim()}
+              >
+                Save changes
+              </Button>
+            </div>
+          </div>
+        </form>
+
+        <Dialog
+          open={confirmOpen}
+          onOpenChange={setConfirmOpen}
+          title="Eliminare questa pagina?"
+          description="L'operazione non si può annullare."
+          actions={
+            <>
+              <Button onClick={() => setConfirmOpen(false)}>Annulla</Button>
+
+              <Button
+                destructive
+                loading={deletePage.isPending}
+                onClick={handleDelete}
+              >
+                Elimina
+              </Button>
+            </>
+          }
+        />
+      </div>
+    </main>
   );
 }

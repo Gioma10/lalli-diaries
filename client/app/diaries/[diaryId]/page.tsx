@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "glisse";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { match } from "ts-pattern";
@@ -14,7 +15,6 @@ export default function DiaryHome() {
   const { data: pages, isFetching } = pagesQuery;
 
   useEffect(() => {
-    // le pagine arrivano ordinate per data: la prima è la più recente
     if (!isFetching && pages && pages.length > 0) {
       router.replace(`/diaries/${diaryId}/${pages[0].id}`);
     }
@@ -22,12 +22,47 @@ export default function DiaryHome() {
 
   return match(pagesQuery)
     .with({ status: "error" }, () => (
-      <p className="text-red-300">Errore nel caricamento delle pagine</p>
+      <main className="flex h-dvh items-center justify-center bg-[#171714] p-5 text-center">
+        <div className="space-y-3">
+          <p className="font-serif text-2xl text-[#eae5da]">
+            Something went wrong.
+          </p>
+          <p className="text-sm text-[#99958b]">
+            Unable to load your diary pages.
+          </p>
+          <Button variant="filled" onClick={() => router.refresh()}>
+            Try again
+          </Button>
+        </div>
+      </main>
     ))
     .with({ status: "success", data: [] }, () => (
-      <p className="text-white/60">
-        Questo diario non ha ancora pagine. Creane una dalla sidebar.
-      </p>
+      <main className="flex h-dvh items-center justify-center overflow-hidden bg-[#171714] px-6 text-[#eae5da]">
+        <div className="flex w-full max-w-sm flex-col items-center gap-6 text-center">
+          <span className="text-4xl text-[#a69a80]">✳</span>
+
+          <div className="space-y-3">
+            <p className="text-[10px] uppercase tracking-[0.3em] text-[#a69a80]">
+              A new beginning
+            </p>
+
+            <h1 className="font-serif text-3xl">An empty diary.</h1>
+
+            <p className="text-sm leading-6 text-[#99958b]">
+              This diary doesn't have any pages yet. Start writing and make it
+              yours.
+            </p>
+          </div>
+
+          <p className="text-xs text-[#716e65]">
+            Create your first page from the diary sidebar.
+          </p>
+        </div>
+      </main>
     ))
-    .otherwise(() => <PageFormSkeleton />);
+    .otherwise(() => (
+      <main className="h-dvh overflow-hidden bg-[#171714] p-5">
+        <PageFormSkeleton />
+      </main>
+    ));
 }
